@@ -125,6 +125,7 @@
                 "trap": { "type": "integer" },
                 "inline": { "type": "string" },
                 "noinline": { "type": "string" },
+                "body": { "type": "string" },
                 "executor": { "oneOf": [ {"type":"string"}, {"type":"boolean"}] },
                 "returnreg": { "$ref": "#/definitions/reg" },
                 "variants": { "type": "array", "items": { "type": "string" }},

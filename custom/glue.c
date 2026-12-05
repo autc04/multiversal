@@ -224,35 +224,6 @@ pascal OSErr OpenRF(ConstStr255Param fileName, short vRefNum, short *refNum)
     return err;
 }
 
-pascal OSErr HOpenRF(INTEGER vref, LONGINT dirid, ConstStringPtr name,
-                     SignedByte perm, INTEGER *refp)
-{
-    HParamBlockRec pb;
-    pb.fileParam.ioVRefNum = vref;
-    pb.fileParam.ioDirID = dirid;
-    pb.fileParam.ioNamePtr = (StringPtr)name;
-    pb.ioParam.ioPermssn = perm;
-    pb.ioParam.ioMisc = NULL;
-    pb.fileParam.ioFVersNum = 0;
-    OSErr err = PBHOpenRFSync(&pb);
-    *refp = pb.ioParam.ioRefNum;
-    return err;
-}
-pascal OSErr HOpen(INTEGER vref, LONGINT dirid, ConstStringPtr name,
-                   SignedByte perm, INTEGER *refp)
-{
-    HParamBlockRec pb;
-    pb.fileParam.ioVRefNum = vref;
-    pb.fileParam.ioDirID = dirid;
-    pb.fileParam.ioNamePtr = (StringPtr)name;
-    pb.ioParam.ioPermssn = perm;
-    pb.ioParam.ioMisc = NULL;
-    pb.fileParam.ioFVersNum = 0;
-    OSErr err = PBHOpenSync(&pb);
-    *refp = pb.ioParam.ioRefNum;
-    return err;
-}
-
 pascal OSErr HOpenDF(INTEGER vref, LONGINT dirid, ConstStringPtr name,
                      SignedByte perm, INTEGER *refp)
 {
@@ -458,16 +429,6 @@ pascal OSErr SetFInfo(ConstStr255Param fileName, short vRefNum,
     return PBSetFInfoSync(&pb);
 }
 
-
-pascal OSErr HDelete(short vRefNum, long dirID, ConstStr255Param fileName)
-{
-    HParamBlockRec pb;
-    pb.fileParam.ioVRefNum = vRefNum;
-    pb.fileParam.ioNamePtr = (StringPtr)fileName;
-    pb.fileParam.ioDirID = dirID;
-    pb.fileParam.ioFVersNum = 0; // ???
-    return PBHDeleteSync(&pb);
-}
 
 pascal OSErr HGetFInfo(short vRefNum, long dirID, ConstStr255Param fileName,
                        FInfo *fndrInfo)
