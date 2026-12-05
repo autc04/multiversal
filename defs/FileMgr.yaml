@@ -3203,6 +3203,17 @@
       - name: refp
         type: INTEGER*
     executor: true
+    body: |
+      HParamBlockRec pb;
+      pb.fileParam.ioVRefNum = vref;
+      pb.fileParam.ioDirID = dirid;
+      pb.fileParam.ioNamePtr = (StringPtr)name;
+      pb.ioParam.ioPermssn = perm;
+      pb.ioParam.ioMisc = NULL;
+      pb.fileParam.ioFVersNum = 0;
+      OSErr err = PBHOpenRFSync(&pb);
+      *refp = pb.ioParam.ioRefNum;
+      return err;
 
 # ####
 
@@ -3221,6 +3232,17 @@
       - name: refp
         type: INTEGER*
     executor: true
+    body: |
+      HParamBlockRec pb;
+      pb.fileParam.ioVRefNum = vref;
+      pb.fileParam.ioDirID = dirid;
+      pb.fileParam.ioNamePtr = (StringPtr)name;
+      pb.ioParam.ioPermssn = perm;
+      pb.ioParam.ioMisc = NULL;
+      pb.fileParam.ioFVersNum = 0;
+      OSErr err = PBHOpenSync(&pb);
+      *refp = pb.ioParam.ioRefNum;
+      return err;
 
 # ####
 
@@ -3267,6 +3289,13 @@
         type: LONGINT
       - name: name
         type: ConstStringPtr
+    body: |
+      HParamBlockRec pb;
+      pb.fileParam.ioVRefNum = vref;
+      pb.fileParam.ioNamePtr = (StringPtr)name;
+      pb.fileParam.ioDirID = dirid;
+      pb.fileParam.ioFVersNum = 0;
+      return PBHDeleteSync(&pb);
     comment: |
       NOTRAP_FUNCTION2(HRename);
 

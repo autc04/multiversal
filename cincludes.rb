@@ -28,6 +28,12 @@ class CIncludesGenerator < Generator
         @out << "#define #{name}(#{args.map {|x|x["name"]}.compact.join(", ")}) (#{expr})\n"
     end
 
+    def generate_function_body(out:, fun:, name:, args:, prefix: "")
+        out << prefix << "pascal " << (fun["return"] or "void") << " " << name <<
+            "(" << args.map {|x| decl(x["type"],x["name"])}.join(", ") << ")"
+        out << "\n{\n" << fun["body"] << "}\n"
+    end
+
     def generate_function_definition(out:, fun:, name:, args:, m68kinlines:, prefix: "", null_safe: false)
         return if not m68kinlines
         writeback = ""
@@ -269,6 +275,13 @@ class CIncludesGenerator < Generator
                     prefix: "__attribute__((__gnu_inline__)) extern __inline__ ", null_safe: true)
                 @out << "\n#endif\n"
                 generate_function_definition(out:@impl_out, fun:fun, name:name, args:args, m68kinlines:m68kinlines)
+            elsif fun["body"] then
+                # Hand-written glue: a gnu_inline copy here, the library copy in libInterface.
+                @out << "#if TARGET_CPU_68K\n"
+                generate_function_body(out:@out, fun:fun, name:name, args:args,
+                    prefix: "__attribute__((__gnu_inline__)) extern __inline__ ")
+                @out << "#endif\n"
+                generate_function_body(out:@impl_out, fun:fun, name:name, args:args)
             elsif fun["cfm"] then
                 generate_cfm_wrapper(out:@impl_out, fun:fun, name:name, args:args)
             end
