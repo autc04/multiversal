@@ -1097,3 +1097,146 @@
     name: InitZone68K
     executor_raw: true
     trap: 0xA019
+
+# ####
+# The Virtual Memory Manager (Inside Macintosh: Memory, chapter 3).
+
+- enum:
+    values:
+      - name: defaultPhysicalEntryCount
+        value: 8
+
+# ####
+
+- struct:
+    name: MemoryBlock
+    members:
+      - name: address
+        type: void*
+      - name: count
+        type: uint32_t
+    size: 8
+
+# ####
+
+- struct:
+    name: LogicalToPhysicalTable
+    members:
+      - name: logical
+        type: MemoryBlock
+      - name: physical
+        type: MemoryBlock[8]
+    size: 72
+
+# ####
+
+- dispatcher:
+    name: MemoryDispatch
+    trap: 0xA05C
+    selector-location: D0W
+
+# ####
+
+- function:
+    name: HoldMemory
+    return: OSErr
+    args:
+      - name: address
+        type: void*
+        register: A0
+      - name: count
+        type: uint32_t
+        register: A1
+    dispatcher: MemoryDispatch
+    selector: 0
+    returnreg: D0
+    executor: C_
+
+# ####
+
+- function:
+    name: UnholdMemory
+    return: OSErr
+    args:
+      - name: address
+        type: void*
+        register: A0
+      - name: count
+        type: uint32_t
+        register: A1
+    dispatcher: MemoryDispatch
+    selector: 1
+    returnreg: D0
+    executor: C_
+
+# ####
+
+- function:
+    name: LockMemory
+    return: OSErr
+    args:
+      - name: address
+        type: void*
+        register: A0
+      - name: count
+        type: uint32_t
+        register: A1
+    dispatcher: MemoryDispatch
+    selector: 2
+    returnreg: D0
+    executor: C_
+
+# ####
+
+- function:
+    name: UnlockMemory
+    return: OSErr
+    args:
+      - name: address
+        type: void*
+        register: A0
+      - name: count
+        type: uint32_t
+        register: A1
+    dispatcher: MemoryDispatch
+    selector: 3
+    returnreg: D0
+    executor: C_
+
+# ####
+
+- function:
+    name: LockMemoryContiguous
+    return: OSErr
+    args:
+      - name: address
+        type: void*
+        register: A0
+      - name: count
+        type: uint32_t
+        register: A1
+    dispatcher: MemoryDispatch
+    selector: 4
+    returnreg: D0
+    executor: C_
+
+# ####
+
+- function:
+    name: GetPhysical
+    return: OSErr
+    args:
+      - name: addresses
+        type: LogicalToPhysicalTable*
+        register: A0
+      - name: physicalEntryCount
+        type: uint32_t*
+        register: InOut<A1, A0>
+    trap: 0xA15C
+    dispatcher: MemoryDispatch
+    selector: 5
+    returnreg: D0
+    executor: C_
+    comment: |
+      The count of physical blocks goes in through A1 and comes back in A0;
+      0xA15C (_MemoryDispatchA0Result) keeps the trap from restoring A0.
