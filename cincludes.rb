@@ -55,20 +55,33 @@ class CIncludesGenerator < Generator
         end
 
         args.each do |arg|
-            if arg["register"] =~ /(Out|InOut)<([AD][0-7])>/ then
+            if arg["register"] =~ /(Out|InOut)<([AD][0-7])(?:, *([AD][0-7]))?>/ then
                 io = $1
                 register = "%" + $2.downcase
+                # InOut<In, Out>: the value goes in through one register and comes back in another.
+                in_register = nil
+                if $3 then
+                    in_register = register
+                    register = "%" + $3.downcase
+                end
                 if arg["type"] =~ /(.*)\*/ then
                     type = $1
                     out << "register #{type} _#{arg["name"]} __asm__(\"#{register}\");"
-                    assigns << "_#{arg["name"]} = *#{arg["name"]};" if io == "InOut"
+                    if in_register then
+                        out << "register #{type} _#{arg["name"]}_in __asm__(\"#{in_register}\");"
+                        assigns << "_#{arg["name"]}_in = *#{arg["name"]};"
+                        clobbers.delete?(in_register)
+                        inputs << "\"r\"(_#{arg["name"]}_in)"
+                    elsif io == "InOut" then
+                        assigns << "_#{arg["name"]} = *#{arg["name"]};"
+                        inputs << "\"r\"(_#{arg["name"]})"
+                    end
                     # Delay(n, NULL) is common; once inlined, GCC turns a store through NULL into a trap.
                     guard = (null_safe and io == "Out") ? "if(#{arg["name"]}) " : ""
                     writeback << "#{guard}*#{arg["name"]} = _#{arg["name"]};"
 
                     clobbers.delete?(register)
                     outputs << "\"=r\"(_#{arg["name"]})"
-                    inputs << "\"r\"(_#{arg["name"]})" if io == "InOut"
                 end
             elsif arg["register"] =~ /[AD][0-7]/ then
                 register = "%" + arg["register"].downcase
