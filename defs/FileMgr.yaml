@@ -1190,6 +1190,16 @@
       - name: buffp
         type: void*
     executor: true
+    body: |
+      OSErr err;
+      ParamBlockRec pb;
+      pb.ioParam.ioRefNum = rn;
+      pb.ioParam.ioBuffer = buffp;
+      pb.ioParam.ioReqCount = *count;
+      pb.ioParam.ioPosMode = fsAtMark;
+      err = PBReadSync(&pb);
+      *count = pb.ioParam.ioActCount;
+      return err;
 
 # ####
 
@@ -1204,6 +1214,16 @@
       - name: buffp
         type: const void*
     executor: true
+    body: |
+      OSErr err;
+      ParamBlockRec pb;
+      pb.ioParam.ioRefNum = rn;
+      pb.ioParam.ioBuffer = (void *)buffp;
+      pb.ioParam.ioReqCount = *count;
+      pb.ioParam.ioPosMode = fsAtMark;
+      err = PBWriteSync(&pb);
+      *count = pb.ioParam.ioActCount;
+      return err;
 
 # ####
 
@@ -1230,6 +1250,12 @@
       - name: possoff
         type: LONGINT
     executor: true
+    body: |
+      ParamBlockRec pb;
+      pb.ioParam.ioRefNum = rn;
+      pb.ioParam.ioPosMode = posmode;
+      pb.ioParam.ioPosOffset = possoff;
+      return PBSetFPosSync(&pb);
 
 # ####
 
@@ -1242,6 +1268,13 @@
       - name: eof
         type: LONGINT*
     executor: true
+    body: |
+      OSErr err;
+      ParamBlockRec pb;
+      pb.ioParam.ioRefNum = rn;
+      err = PBGetEOFSync(&pb);
+      *eof = (long)pb.ioParam.ioMisc;
+      return err;
 
 # ####
 
@@ -1254,6 +1287,11 @@
       - name: eof
         type: LONGINT
     executor: true
+    body: |
+      ParamBlockRec pb;
+      pb.ioParam.ioRefNum = rn;
+      pb.ioParam.ioMisc = (Ptr)eof;
+      return PBSetEOFSync(&pb);
 
 # ####
 
@@ -1288,6 +1326,10 @@
       - name: rn
         type: INTEGER
     executor: true
+    body: |
+      ParamBlockRec pb;
+      pb.ioParam.ioRefNum = rn;
+      return PBCloseSync(&pb);
 
 # ####
 
@@ -1488,6 +1530,11 @@
       - name: vrn
         type: INTEGER
     executor: true
+    body: |
+      ParamBlockRec pb;
+      pb.fileParam.ioNamePtr = (StringPtr)voln;
+      pb.fileParam.ioVRefNum = vrn;
+      return PBFlushVolSync(&pb);
 
 # ####
 
