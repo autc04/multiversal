@@ -2376,6 +2376,29 @@
 # ####
 
 - function:
+    name: DirCreate
+    return: OSErr
+    args:
+      - name: vref
+        type: INTEGER
+      - name: parid
+        type: LONGINT
+      - name: name
+        type: ConstStringPtr
+      - name: newdirid
+        type: LONGINT*
+    body: |
+      HParamBlockRec pb;
+      pb.fileParam.ioVRefNum = vref;
+      pb.fileParam.ioDirID = parid;
+      pb.fileParam.ioNamePtr = (StringPtr)name;
+      OSErr err = PBDirCreateSync(&pb);
+      *newdirid = pb.fileParam.ioDirID;
+      return err;
+
+# ####
+
+- function:
     name: PBGetWDInfo
     return: OSErr
     args:
