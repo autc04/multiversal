@@ -249,68 +249,6 @@ pascal OSErr FSDelete(ConstStr255Param fileName, short vRefNum)
     return PBDeleteSync(&pb);
 }
 
-pascal OSErr FSClose(short refNum)
-{
-    ParamBlockRec pb;
-    pb.ioParam.ioRefNum = refNum;
-    return PBCloseSync(&pb);
-}
-
-pascal OSErr FlushVol(ConstStr63Param volName, short vRefNum)
-{
-    ParamBlockRec pb;
-    pb.fileParam.ioNamePtr = (StringPtr)volName;
-    pb.fileParam.ioVRefNum = vRefNum;
-    return PBFlushVolSync(&pb);
-}
-
-pascal OSErr FSRead(short refNum, long *count, void *buffPtr)
-{
-    OSErr err;
-    ParamBlockRec pb;
-    pb.ioParam.ioRefNum = refNum;
-    pb.ioParam.ioBuffer = buffPtr;
-    pb.ioParam.ioReqCount = *count;
-    pb.ioParam.ioPosMode = fsAtMark;
-
-    err = PBReadSync(&pb);
-    *count = pb.ioParam.ioActCount;
-    return err;
-}
-
-pascal OSErr FSWrite(short refNum, long *count, const void *buffPtr)
-{
-    OSErr err;
-    ParamBlockRec pb;
-    pb.ioParam.ioRefNum = refNum;
-    pb.ioParam.ioBuffer = (void *)buffPtr;
-    pb.ioParam.ioReqCount = *count;
-    pb.ioParam.ioPosMode = fsAtMark;
-
-    err = PBWriteSync(&pb);
-    *count = pb.ioParam.ioActCount;
-    return err;
-}
-
-pascal OSErr GetEOF(short refNum, long *logEOF)
-{
-    OSErr err;
-    ParamBlockRec pb;
-    pb.ioParam.ioRefNum = refNum;
-    err = PBGetEOFSync(&pb);
-    *logEOF = (long)pb.ioParam.ioMisc;
-    return err;
-}
-
-pascal OSErr SetEOF(short refNum, long logEOF)
-{
-    OSErr err;
-    ParamBlockRec pb;
-    pb.ioParam.ioRefNum = refNum;
-    pb.ioParam.ioMisc = (Ptr)logEOF;
-    return PBSetEOFSync(&pb);
-}
-
 pascal OSErr GetFPos(short refNum, long *filePos)
 {
     OSErr err;
@@ -319,15 +257,6 @@ pascal OSErr GetFPos(short refNum, long *filePos)
     err = PBGetFPosSync(&pb);
     *filePos = pb.ioParam.ioPosOffset;
     return err;
-}
-
-pascal OSErr SetFPos(short refNum, short posMode, long posOff)
-{
-    ParamBlockRec pb;
-    pb.ioParam.ioRefNum = refNum;
-    pb.ioParam.ioPosMode = posMode;
-    pb.ioParam.ioPosOffset = posOff;
-    return PBSetFPosSync(&pb);
 }
 
 pascal OSErr Create(ConstStr255Param fileName, short vRefNum, OSType creator,
