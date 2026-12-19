@@ -289,11 +289,12 @@ class CIncludesGenerator < Generator
                 @out << "\n#endif\n"
                 generate_function_definition(out:@impl_out, fun:fun, name:name, args:args, m68kinlines:m68kinlines)
             elsif fun["body"] then
-                # Hand-written glue: a gnu_inline copy here, the library copy in libInterface.
-                @out << "#if TARGET_CPU_68K\n"
-                generate_function_body(out:@out, fun:fun, name:name, args:args,
+                # Hand-written glue: a gnu_inline copy at the end of the header, after
+                # the traps it calls; the library copy in libInterface.
+                @body_out << "#if TARGET_CPU_68K\n"
+                generate_function_body(out:@body_out, fun:fun, name:name, args:args,
                     prefix: "__attribute__((__gnu_inline__)) extern __inline__ ")
-                @out << "#endif\n"
+                @body_out << "#endif\n"
                 generate_function_body(out:@impl_out, fun:fun, name:name, args:args)
             elsif fun["cfm"] then
                 generate_cfm_wrapper(out:@impl_out, fun:fun, name:name, args:args)
@@ -414,9 +415,11 @@ class CIncludesGenerator < Generator
         super
         @out << "#pragma pack(push, 2)\n"
         @out << "\n\n"
+        @body_out = ""
     end
 
     def generate_postamble(header)
+        @out << @body_out
         @out << "#pragma pack(pop)\n\n\n"              
         super
     end
