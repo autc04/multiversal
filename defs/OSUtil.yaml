@@ -59,6 +59,23 @@
 
 # ####
 
+- struct:
+    name: MachineLocation
+    members:
+      - name: latitude
+        type: Fract
+      - name: longitude
+        type: Fract
+      - name: u
+        union:
+          - name: dlsDelta
+            type: SignedByte
+          - name: gmtDelta
+            type: LONGINT
+    size: 12
+
+# ####
+
 - enum:
     values:
       - name: dummyType
@@ -664,6 +681,26 @@
     executor: true
     trap: 0xA038
     returnreg: D0
+
+# ####
+
+- function:
+    name: ReadLocation
+    args:
+      - name: loc
+        type: MachineLocation*
+        register: A0
+    m68k-inline: [0x203C, 0x000C, 0x00E4, 0xA051]
+
+# ####
+
+- function:
+    name: WriteLocation
+    args:
+      - name: loc
+        type: const MachineLocation*
+        register: A0
+    m68k-inline: [0x203C, 0x000C, 0x00E4, 0xA052]
 
 # ####
 
