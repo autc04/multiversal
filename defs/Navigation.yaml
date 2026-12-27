@@ -10,6 +10,21 @@
     name: NavDialogOptionFlags
     type: uint32_t
 
+# Source: Apple Navigation Services Reference, Dialog Configuration Options.
+# https://leopard-adc.pepas.com/documentation/Carbon/Reference/Navigation_Services_Ref/Reference/reference.html
+- enum:
+    values:
+      - name: kNavNoTypePopup
+        value: 0x00000001
+      - name: kNavDontAutoTranslate
+        value: 0x00000002
+      - name: kNavDontAddTranslateItems
+        value: 0x00000004
+      - name: kNavAllowPreviews
+        value: 0x00000040
+      - name: kNavAllowMultipleFiles
+        value: 0x00000080
+
 - typedef:
     name: NavAskDiscardChangesResult
     type: uint32_t
@@ -124,6 +139,9 @@
         type: uint32_t
       - name: popupExtension
         type: Handle
+      # Source: Apple Navigation Services Reference, NavDialogOptions.
+      - name: reserved
+        type: char[494]
 
 - enum:
     values:
@@ -307,6 +325,16 @@
 - function:
     name: NavUnload
     return: OSErr
+    cfm: NavigationLib
+
+# Source: Apple Navigation Services Reference, deprecated functions appendix.
+# https://leopard-adc.pepas.com/documentation/Carbon/Reference/Navigation_Services_Ref/DeprecationAppendix/AppendixADeprecatedAPI.html
+- function:
+    name: NavGetDefaultDialogOptions
+    return: OSErr
+    args:
+      - name: dialogOptions
+        type: NavDialogOptions *
     cfm: NavigationLib
 
 - function:
